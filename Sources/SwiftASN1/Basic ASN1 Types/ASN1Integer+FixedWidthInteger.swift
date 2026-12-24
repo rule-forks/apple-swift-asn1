@@ -14,8 +14,6 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
-// This file does not import iso-8824, whose own integer bytes would otherwise be taken for `IntegerBytes`.
-
 extension Int8: ASN1IntegerRepresentable {}
 
 extension UInt8: ASN1IntegerRepresentable {}

@@ -31,7 +31,7 @@ extension ASN1Error {
     }
 }
 
-extension ISO.`8825`.DER.ImplicitlyTaggable where Failure == ISO.`8824`.Error {
+extension ISO.`8825`.DER.ImplicitlyTaggable where ASN1Failure == ISO.`8824`.Error {
     init(reading node: ASN1Node, as identifier: ASN1Identifier) throws {
         self = try ASN1Error.converting { () throws(ISO.`8824`.Error) in
             try Self(derEncoded: node.base, withIdentifier: identifier.base)
@@ -45,7 +45,7 @@ extension ISO.`8825`.DER.ImplicitlyTaggable where Failure == ISO.`8824`.Error {
     }
 }
 
-extension ISO.`8825`.BER.ImplicitlyTaggable where Failure == ISO.`8824`.Error {
+extension ISO.`8825`.BER.ImplicitlyTaggable where ASN1Failure == ISO.`8824`.Error {
     init(readingBER node: ASN1Node, as identifier: ASN1Identifier) throws {
         self = try ASN1Error.converting { () throws(ISO.`8824`.Error) in
             try Self(berEncoded: node.base, withIdentifier: identifier.base)

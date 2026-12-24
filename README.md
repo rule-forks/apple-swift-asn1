@@ -50,6 +50,11 @@ The fork's own tests, in `Fork Tests`, cover what Apple's tests do not reach.
 
 No rule.codes package depends on this one.
 
+## What differs from swift-asn1
+
+- A `GeneralizedTime` whose `rawFractionalSeconds` hold something else than digits, such as `1e-5`, is refused. Apple's keeps it and writes a time that it cannot read back itself. RFC 4517, section 3.3.13, gives the form of this ASN.1 type, and the fraction in it is one or more digits: `fraction = ( DOT / COMMA ) 1*(%x30-39)`.
+- A `PEMDocument` whose Base64 has a `=` in the wrong place or one too many, such as `AQ=A`, `====` or `AQID=`, is refused. Apple's reads it on Linux as if it were good. RFC 7468, section 2, asks for Base64 as RFC 4648, section 4, defines it, and there `=` stands only at the end, and only to fill the last four characters.
+
 ## License
 
 This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, tests, documentation pages and the code marked above as Apple's are Apple's and the SwiftASN1 project authors', under the Apache 2.0 licence in `LICENSE-APACHE`, with their notice in `NOTICE` and their contributors in `CONTRIBUTORS.txt`. Each file that comes from the upstream keeps its header, and a changed one says so.

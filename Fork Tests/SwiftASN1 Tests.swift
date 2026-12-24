@@ -188,6 +188,21 @@ extension `SwiftASN1 Tests` {
             try UTCTime(year: 2050, month: 1, day: 1, hours: 0, minutes: 0, seconds: 0)
         }
     }
+
+    @Test(arguments: ["1e-5", "e", " 5", "+5", ".5", "50"])
+    func `a fraction of a second that is no row of digits, or ends in a zero, is refused`(fraction: String) {
+        #expect(throws: ASN1Error.invalidASN1Object(reason: "")) {
+            try GeneralizedTime(
+                year: 2024,
+                month: 2,
+                day: 29,
+                hours: 1,
+                minutes: 2,
+                seconds: 3,
+                rawFractionalSeconds: ArraySlice(fraction.utf8)
+            )
+        }
+    }
 }
 
 extension `SwiftASN1 Tests` {
@@ -196,7 +211,7 @@ extension `SwiftASN1 Tests` {
         #expect(try PEMDocument(pemString: Self.pem(body)).derBytes.first == 1)
     }
 
-    @Test(arguments: ["", "AQ", "AQ=", "A", "AQ ==", "AQ==\n", "AQ=A", "AQ==AQ==", "é", "\n", "====", "AQI=\nAQI="])
+    @Test(arguments: ["", "AQ", "AQ=", "A", "AQ ==", "AQ==\n", "AQ=A", "AQ==AQ==", "é", "\n", "====", "AQI=\nAQI=", "AQID=", "AQI=="])
     func `a PEM body that is no strict base64 is refused`(body: String) {
         #expect(throws: ASN1Error.invalidPEMDocument(reason: "")) { try PEMDocument(pemString: Self.pem(body)) }
     }

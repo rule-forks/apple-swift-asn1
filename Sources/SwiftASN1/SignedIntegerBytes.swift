@@ -18,8 +18,8 @@ extension SignedIntegerBytes {
     static var isSigned: Bool { true }
 
     func withBigEndianIntegerBytes<ReturnType, E: Swift.Error>(
-        _ body: (ArraySlice<UInt8>) throws(E) -> ReturnType
+        _ body: (Span<UInt8>) throws(E) -> ReturnType
     ) throws(E) -> ReturnType {
-        try body(self.bytes)
+        try body(self.bytes.span)
     }
 }
