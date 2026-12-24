@@ -14,7 +14,6 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
-import Cardinal
 import ISO_8824
 import ISO_8825
 
