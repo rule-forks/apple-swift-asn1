@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the SwiftASN1 open source project
 //
@@ -10,150 +10,103 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 
-/// An ``ASN1Identifier`` is a representation of the abstract notion of an ASN.1 identifier.
+// Changed by rule-forks from the original. The changes are in the history of this repository.
+
+import ISO_8824
+
 public struct ASN1Identifier {
-    /// The base tag.
-    public var tagNumber: UInt
+    var base: ISO.`8824`.Identifier
 
-    /// The class of the tag.
-    public var tagClass: TagClass
-
-    @inlinable
-    var _shortForm: UInt8? {
-        // An ASN.1 identifier can be encoded in short form iff the tag number is strictly
-        // less than 0x1f.
-        guard self.tagNumber < 0x1f else { return nil }
-
-        var baseNumber = UInt8(truncatingIfNeeded: self.tagNumber)
-        baseNumber |= self.tagClass._topByteFlags
-        return baseNumber
+    init(_ base: ISO.`8824`.Identifier) {
+        self.base = base
     }
 
-    /// The class of an ASN.1 tag.
+    public var tagNumber: UInt {
+        get { self.base.tagNumber }
+        set { self.base.tagNumber = newValue }
+    }
+
+    public var tagClass: TagClass {
+        get { TagClass(self.base.tagClass) }
+        set { self.base.tagClass = newValue.base }
+    }
+
     public enum TagClass: Hashable, Sendable {
         case universal
         case application
         case contextSpecific
         case `private`
 
-        @inlinable
-        init(topByteInWireFormat topByte: UInt8) {
-            switch topByte >> 6 {
-            case 0x00:
-                self = .universal
-            case 0x01:
-                self = .application
-            case 0x02:
-                self = .contextSpecific
-            case 0x03:
-                self = .private
-            default:
-                fatalError("Unreachable")
+        init(_ base: ISO.`8824`.Identifier.Class) {
+            switch base {
+            case .universal: self = .universal
+            case .application: self = .application
+            case .contextSpecific: self = .contextSpecific
+            case .private: self = .private
             }
         }
 
-        @inlinable
-        var _topByteFlags: UInt8 {
+        var base: ISO.`8824`.Identifier.Class {
             switch self {
-            case .universal:
-                return 0x00
-            case .application:
-                return 0x01 << 6
-            case .contextSpecific:
-                return 0x02 << 6
-            case .private:
-                return 0x03 << 6
+            case .universal: .universal
+            case .application: .application
+            case .contextSpecific: .contextSpecific
+            case .private: .private
             }
         }
     }
 
-    @inlinable
-    init(shortIdentifier: UInt8) {
-        precondition(shortIdentifier & 0x1F != 0x1F)
-        self.tagClass = TagClass(topByteInWireFormat: shortIdentifier)
-        self.tagNumber = UInt(shortIdentifier & 0x1f)
-    }
-
-    /// Produces a tag from components.
-    ///
-    /// - parameters:
-    ///     - number: The tag number.
-    ///     - tagClass: The class of the ASN.1 tag.
-    @inlinable
     public init(tagWithNumber number: UInt, tagClass: TagClass) {
-        self.tagNumber = number
-        self.tagClass = tagClass
+        self.base = ISO.`8824`.Identifier(tagWithNumber: number, tagClass: tagClass.base)
     }
 }
 
 extension ASN1Identifier {
-    /// This tag represents an OBJECT IDENTIFIER.
-    public static let objectIdentifier = ASN1Identifier(shortIdentifier: 0x06)
+    public static let objectIdentifier = ASN1Identifier(ISO.`8824`.Identifier.objectIdentifier)
 
-    /// This tag represents a BIT STRING.
-    public static let bitString = ASN1Identifier(shortIdentifier: 0x03)
+    public static let bitString = ASN1Identifier(ISO.`8824`.Identifier.bitString)
 
-    /// This tag represents an OCTET STRING.
-    public static let octetString = ASN1Identifier(shortIdentifier: 0x04)
+    public static let octetString = ASN1Identifier(ISO.`8824`.Identifier.octetString)
 
-    /// This tag represents an INTEGER.
-    public static let integer = ASN1Identifier(shortIdentifier: 0x02)
+    public static let integer = ASN1Identifier(ISO.`8824`.Identifier.integer)
 
-    /// This tag represents a SEQUENCE or SEQUENCE OF.
-    public static let sequence = ASN1Identifier(shortIdentifier: 0x30)
+    public static let sequence = ASN1Identifier(ISO.`8824`.Identifier.sequence)
 
-    /// This tag represents a SET or SET OF.
-    public static let set = ASN1Identifier(shortIdentifier: 0x31)
+    public static let set = ASN1Identifier(ISO.`8824`.Identifier.set)
 
-    /// This tag represents an ASN.1 NULL.
-    public static let null = ASN1Identifier(shortIdentifier: 0x05)
+    public static let null = ASN1Identifier(ISO.`8824`.Identifier.null)
 
-    /// This tag represents a BOOLEAN.
-    public static let boolean = ASN1Identifier(shortIdentifier: 0x01)
+    public static let boolean = ASN1Identifier(ISO.`8824`.Identifier.boolean)
 
-    /// This tag represents an ENUMERATED.
-    public static let enumerated = ASN1Identifier(shortIdentifier: 0x0a)
+    public static let enumerated = ASN1Identifier(ISO.`8824`.Identifier.enumerated)
 
-    /// This tag represents a UTF8STRING.
-    public static let utf8String = ASN1Identifier(shortIdentifier: 0x0c)
+    public static let utf8String = ASN1Identifier(ISO.`8824`.Identifier.utf8String)
 
-    /// This tag represents a NumericString.
-    public static let numericString = ASN1Identifier(shortIdentifier: 0x12)
+    public static let numericString = ASN1Identifier(ISO.`8824`.Identifier.numericString)
 
-    /// This tag represents a PrintableString.
-    public static let printableString = ASN1Identifier(shortIdentifier: 0x13)
+    public static let printableString = ASN1Identifier(ISO.`8824`.Identifier.printableString)
 
-    /// This tag represents a TeletexString.
-    public static let teletexString = ASN1Identifier(shortIdentifier: 0x14)
+    public static let teletexString = ASN1Identifier(ISO.`8824`.Identifier.teletexString)
 
-    /// This tag represents a VideotexString.
-    public static let videotexString = ASN1Identifier(shortIdentifier: 0x15)
+    public static let videotexString = ASN1Identifier(ISO.`8824`.Identifier.videotexString)
 
-    /// This tag represents an IA5String.
-    public static let ia5String = ASN1Identifier(shortIdentifier: 0x16)
+    public static let ia5String = ASN1Identifier(ISO.`8824`.Identifier.ia5String)
 
-    /// This tag represents a GraphicString.
-    public static let graphicString = ASN1Identifier(shortIdentifier: 0x19)
+    public static let graphicString = ASN1Identifier(ISO.`8824`.Identifier.graphicString)
 
-    /// This tag represents a VisibleString.
-    public static let visibleString = ASN1Identifier(shortIdentifier: 0x1a)
+    public static let visibleString = ASN1Identifier(ISO.`8824`.Identifier.visibleString)
 
-    /// This tag represents a GeneralString.
-    public static let generalString = ASN1Identifier(shortIdentifier: 0x1b)
+    public static let generalString = ASN1Identifier(ISO.`8824`.Identifier.generalString)
 
-    /// This tag represents a UniversalString.
-    public static let universalString = ASN1Identifier(shortIdentifier: 0x1c)
+    public static let universalString = ASN1Identifier(ISO.`8824`.Identifier.universalString)
 
-    /// This tag represents a BMPString.
-    public static let bmpString = ASN1Identifier(shortIdentifier: 0x1e)
+    public static let bmpString = ASN1Identifier(ISO.`8824`.Identifier.bmpString)
 
-    /// This tag represents a GeneralizedTime.
-    public static let generalizedTime = ASN1Identifier(shortIdentifier: 0x18)
+    public static let generalizedTime = ASN1Identifier(ISO.`8824`.Identifier.generalizedTime)
 
-    /// This tag represents a UTCTime.
-    public static let utcTime = ASN1Identifier(shortIdentifier: 0x17)
+    public static let utcTime = ASN1Identifier(ISO.`8824`.Identifier.utcTime)
 }
 
 extension ASN1Identifier: Hashable {}
@@ -161,31 +114,19 @@ extension ASN1Identifier: Hashable {}
 extension ASN1Identifier: Sendable {}
 
 extension ASN1Identifier: CustomStringConvertible {
-    @inlinable
     public var description: String {
-        return "ASN1Identifier(tagNumber: \(self.tagNumber), tagClass: \(self.tagClass))"
+        "ASN1Identifier(tagNumber: \(self.tagNumber), tagClass: \(self.tagClass))"
     }
 }
 
 extension Array where Element == UInt8 {
-    @inlinable
     mutating func writeIdentifier(_ identifier: ASN1Identifier, constructed: Bool) {
-        if var shortForm = identifier._shortForm {
-            if constructed {
-                shortForm |= 0x20
-            }
-            self.append(shortForm)
+        var serializer = DER.Serializer()
+        if constructed {
+            serializer.appendConstructedNode(identifier: identifier) { _ in }
         } else {
-            // Long-form encoded. The top byte is 0x1f plus the various flags.
-            var topByte = UInt8(0x1f)
-            if constructed {
-                topByte |= 0x20
-            }
-            topByte |= identifier.tagClass._topByteFlags
-            self.append(topByte)
-
-            // Then we encode this in base128, just like an OID subidentifier.
-            self.writeUsing7BitBytesASN1Discipline(unsignedInteger: identifier.tagNumber)
+            serializer.appendPrimitiveNode(identifier: identifier) { _ in }
         }
+        self.append(contentsOf: serializer.serializedBytes.dropLast())
     }
 }

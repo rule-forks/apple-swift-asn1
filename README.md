@@ -1,49 +1,55 @@
-# SwiftASN1
+# apple-swift-asn1
 
-An implementation of ASN.1 types and DER serialization.
+Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
 
-## Overview
+A fork of `apple/swift-asn1`. Not affiliated with `apple`.
 
-ASN.1, and the DER encoding scheme, is a commonly used object serialization format. The most common use-cases for ASN.1 in
-general computing are in the cryptographic space, but there are a number of use-cases in a wide range of fields. This module
-provides an implementation of a number of ASN.1 types, as well as the DER serialization format for ASN.1.
+The API of Apple's [swift-asn1](https://github.com/apple/swift-asn1) 1.8.1, over rule.codes' [iso-8824](https://github.com/rule-codes/iso-8824) (ASN.1), [iso-8825](https://github.com/rule-codes/iso-8825) (BER and DER) and [ietf-rfc-4648](https://github.com/rule-codes/ietf-rfc-4648) (Base64).
 
-ASN.1 can be used abstractly to describe essentially any kind of object. ASN.1 objects are made up of either primitive or
-composite (called "constructed") types. Individual scalar objects can be combined into aggregate types, and composed essentially
-arbitrarily to form abstract object formats.
+Code that is written against Apple's library builds against this one when its manifest changes the lines below. The module is still `SwiftASN1`, and Apple's own tests pass against it, unchanged.
 
-Importantly, the ASN.1 object description does not define a specific encoding for these objects. Instead there are a wide range
-of possible ways to serialize or deserialize an ASN.1 object. Some of the most prominent are BER (the Basic Encoding Rules),
-CER (the Canonical Encoding Rules), DER (the Distinguished Encoding Rules), and XER (the XML Encoding Rules). For the cryptographic
-use-case DER is the standard choice, as a given ASN.1 object can be encoded in only one way under DER. This makes signing and verifying
-vastly easier, as it is at least in principle possible to perfectly reconstruct the serialization of a parsed object.
+| Apple's name | What gives it here |
+|---|---|
+| `DER.parse`, `BER.parse`, `ASN1Node`, `ASN1NodeCollection` | the parser and the node of iso-8825, which the types wrap |
+| `DER.Serializer` | the serializer of iso-8825, which the struct wraps |
+| `DER.sequence`, `explicitlyTagged`, `optionalExplicitlyTagged`, `lazySet` and the others that read a node | the functions of the same names of iso-8825. `DER.set` with a closure takes the fields in any order, as Apple's does and iso-8825's does not |
+| `DERParseable`, `DERSerializable`, `BERParseable` and the other protocols | Apple's: their requirements throw any error, and those of iso-8825 throw a stated one |
+| `ASN1Identifier`, `ASN1ObjectIdentifier`, `ASN1OctetString`, `ASN1Null`, the string types, `GeneralizedTime`, `UTCTime` | wrappers that hold the value of iso-8824. Where Apple takes more, so does the wrapper: `ASN1UTF8String` keeps bytes that are not UTF-8, and an object identifier takes and gives its first two components as Apple's does, so 2.100 reads as 4.20 |
+| `ASN1BitString` | Apple's two properties, checked by iso-8824. In BER it refuses the constructed encoding, as Apple's does and iso-8825's does not |
+| `ASN1IntegerRepresentable` and the numbers of the standard library | Apple's protocol; iso-8825 checks and writes the bytes. `IntegerBytesCollection` is Apple's code, since it also gives the byte that holds only the sign |
+| `ASN1Error` | a wrapper over the error of iso-8824, with Apple's codes. The file and line it names are those of iso-8825, and some reasons are worded otherwise |
+| `PEMDocument`, `PEMRepresentable` | Apple's code over the Base64 of ietf-rfc-4648. rule.codes' ietf-rfc-7468 refuses discriminators that Apple's takes |
 
-This module provides several moving pieces:
+```swift
+// Apple's package
+.package(url: "https://github.com/apple/swift-asn1", from: "1.8.1")
+.product(name: "SwiftASN1", package: "swift-asn1")
 
-1. A high-level representation of an ASN.1 object, in the form of a tree of object nodes (`ASN1Node`).
-2. A DER parser that can construct the ASN.1 tree from serialized bytes (`DER.parse(_:)`).
-3. A DER serializer that can construct serialized bytes from the ASN.1 tree (`DER.Serializer`).
-4. A number of built-in ASN.1 types, representing common constructs.
+// This fork
+.package(url: "https://github.com/rule-forks/apple-swift-asn1", branch: "main")
+.product(name: "SwiftASN1", package: "apple-swift-asn1")
+```
 
-These moving pieces combine to provide support for the DER representation of ASN.1 suitable for a wide range of cryptographic uses.
+On Apple platforms the manifest also declares at least version 27 for each platform it builds for, because this package does:
 
-## Getting Started
+```swift
+platforms: [.macOS("27.0"), .iOS("27.0")]
+```
 
-To use swift-asn1, add the following dependency to your Package.swift:
+SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it. Where another dependency still takes `https://github.com/apple/swift-asn1`, as swift-crypto and swift-certificates do, the root package also sets a mirror, and SwiftPM fetches this fork in its place:
 
- ```swift
- dependencies: [
-     .package(url: "https://github.com/apple/swift-asn1.git", .upToNextMajor(from: "1.0.0"))
- ]
- ```
+```sh
+swift package config set-mirror --original https://github.com/apple/swift-asn1.git --mirror https://github.com/rule-forks/apple-swift-asn1
+```
 
- You can then add the specific product dependency to your target:
+A dependency that names a version of the upstream then takes this fork's `main` as well, because the root package names that branch. A scratch package on Linux with Swift 6.4.4 that also takes Apple's swift-certificates 1.23.1 proved these lines on 24 December 2026: with the mirror it builds and runs, and without it SwiftPM refuses two packages with the same modules.
 
- ```swift
- dependencies: [
-     .product(name: "SwiftASN1", package: "swift-asn1"),
- ]
- ```
+Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27, and it does not link Foundation.
 
-Consult [the documentation](https://swiftpackageindex.com/apple/swift-asn1/main/documentation/swiftasn1) for
-examples of how to use the code. A number of examples are also present in the repository itself.
+The fork's own tests, in `Fork Tests`, cover what Apple's tests do not reach.
+
+No rule.codes package depends on this one.
+
+## License
+
+This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, tests, documentation pages and the code marked above as Apple's are Apple's and the SwiftASN1 project authors', under the Apache 2.0 licence in `LICENSE-APACHE`, with their notice in `NOTICE` and their contributors in `CONTRIBUTORS.txt`. Each file that comes from the upstream keeps its header, and a changed one says so.

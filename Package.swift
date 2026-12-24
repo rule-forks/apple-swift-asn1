@@ -1,75 +1,74 @@
-// swift-tools-version:6.2
-//===----------------------------------------------------------------------===//
-//
-// This source file is part of the SwiftASN1 open source project
-//
-// Copyright (c) 2019-2025 Apple Inc. and the SwiftASN1 project authors
-// Licensed under Apache License v2.0
-//
-// See LICENSE.txt for license information
-// See CONTRIBUTORS.txt for the list of SwiftASN1 project authors
-//
-// SPDX-License-Identifier: Apache-2.0
-//
-//===----------------------------------------------------------------------===//
+// swift-tools-version: 6.4
 
 import PackageDescription
 
-let strictConcurrencyDevelopment = false
-
-let strictConcurrencySettings: [SwiftSetting] = {
-    var initialSettings: [SwiftSetting] = [
-        .enableUpcomingFeature("ExistentialAny"),
-        .strictMemorySafety(),
-    ]
-
-    // Before Swift 6.4, the Swift Build backend used by `xcodebuild` keeps this setting when it
-    // builds SwiftASN1 as a dependency and also passes `-suppress-warnings`, a combination the
-    // compiler rejects.
-    #if compiler(>=6.4)
-    initialSettings.append(.treatWarning("StrictMemorySafety", as: .error))
-    #endif
-
-    if strictConcurrencyDevelopment {
-        // -warnings-as-errors here is a workaround so that IDE-based development can
-        // get tripped up on -require-explicit-sendable.
-        initialSettings.append(.unsafeFlags(["-require-explicit-sendable", "-warnings-as-errors"]))
-    }
-
-    return initialSettings
-}()
-
 let package = Package(
-    name: "swift-asn1",
+    name: "apple-swift-asn1",
+    platforms: [
+        .macOS(.v27),
+        .iOS(.v27),
+        .tvOS(.v27),
+        .watchOS(.v27),
+        .visionOS(.v27),
+    ],
     products: [
         .library(name: "SwiftASN1", targets: ["SwiftASN1"])
+    ],
+    dependencies: [
+        .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-8824", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-8825", branch: "main"),
     ],
     targets: [
         .target(
             name: "SwiftASN1",
-            exclude: ["CMakeLists.txt"],
-            swiftSettings: strictConcurrencySettings
+            dependencies: [
+                .product(name: "Byte", package: "byte"),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
+                .product(name: "ISO 8824", package: "iso-8824"),
+                .product(name: "ISO 8825", package: "iso-8825"),
+            ]
         ),
         .testTarget(
             name: "SwiftASN1Tests",
-            dependencies: ["SwiftASN1"],
-            swiftSettings: strictConcurrencySettings
+            dependencies: [
+                .target(name: "SwiftASN1")
+            ]
         ),
-    ]
+        .testTarget(
+            name: "SwiftASN1 Fork Tests",
+            dependencies: [
+                .target(name: "SwiftASN1")
+            ],
+            path: "Fork Tests"
+        ),
+    ],
+    swiftLanguageModes: [.v6]
 )
 
-// ---    STANDARD CROSS-REPO SETTINGS DO NOT EDIT   --- //
-for target in package.targets {
-    switch target.type {
-    case .regular, .test, .executable:
-        var settings = target.swiftSettings ?? []
-        // https://github.com/swiftlang/swift-evolution/blob/main/proposals/0444-member-import-visibility.md
-        settings.append(.enableUpcomingFeature("MemberImportVisibility"))
-        target.swiftSettings = settings
-    case .macro, .plugin, .system, .binary:
-        ()  // not applicable
-    @unknown default:
-        ()  // we don't know what to do here, do nothing
-    }
+for target in package.targets where ![.system, .binary, .plugin, .macro, .test].contains(target.type) {
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .strictMemorySafety(),
+            .enableUpcomingFeature("ExistentialAny"),
+            .enableUpcomingFeature("InternalImportsByDefault"),
+            .enableUpcomingFeature("MemberImportVisibility"),
+            .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+            .enableUpcomingFeature("InferIsolatedConformances"),
+            .enableExperimentalFeature("Lifetimes"),
+            .treatAllWarnings(as: .error),
+        ]
 }
-// --- END: STANDARD CROSS-REPO SETTINGS DO NOT EDIT --- //
+
+for target in package.targets where target.type == .test {
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .enableUpcomingFeature("ExistentialAny"),
+            .enableUpcomingFeature("ImmutableWeakCaptures"),
+            .enableUpcomingFeature("InferIsolatedConformances"),
+            .enableUpcomingFeature("InternalImportsByDefault"),
+            .enableUpcomingFeature("MemberImportVisibility"),
+            .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+        ]
+}

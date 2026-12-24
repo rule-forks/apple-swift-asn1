@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the SwiftASN1 open source project
 //
@@ -10,84 +10,33 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 
-#if canImport(Foundation) || canImport(FoundationEssentials)
+// Changed by rule-forks from the original. The changes are in the history of this repository.
 
-#if canImport(FoundationEssentials)
-import FoundationEssentials
-#else
-import Foundation
-#endif
+import Byte
+import IETF_RFC_4648
 
-/// Defines a type that can be serialized in PEM-encoded form.
-///
-/// Users implementing this type are expected to just provide the ``defaultPEMDiscriminator``
-///
-/// A PEM `String` can be serialized by constructing a ``PEMDocument`` by calling ``PEMSerializable/serializeAsPEM()`` and then accessing the ``PEMDocument/pemString`` property.
 public protocol PEMSerializable: DERSerializable {
-    /// The PEM discriminator identifying this object type.
-    ///
-    /// The PEM discriminator is in the first line of a PEM string after `BEGIN` and at the end of the string after `END` e.g.
-    /// ```
-    /// -----BEGIN defaultPEMDiscriminator-----
-    /// <base 64 DER representation of this object>
-    /// -----END defaultPEMDiscriminator-----
-    /// ```
     static var defaultPEMDiscriminator: String { get }
 
     func serializeAsPEM(discriminator: String) throws -> PEMDocument
 }
 
-/// Defines a type that can be parsed from a PEM-encoded form.
-///
-/// Users implementing this type are expected to just provide the ``defaultPEMDiscriminator``.
-///
-/// Objects that are ``PEMParseable`` can be constructed from a PEM `String` through ``PEMParseable/init(pemEncoded:)``.
 public protocol PEMParseable: DERParseable {
-    /// The PEM discriminator identifying this object type.
-    ///
-    /// The PEM discriminator is in the first line of a PEM string after `BEGIN` and at the end of the string after `END` e.g.
-    /// ```
-    /// -----BEGIN defaultPEMDiscriminator-----
-    /// <base 64 DER representation of this object>
-    /// -----END defaultPEMDiscriminator-----
-    /// ```
     static var defaultPEMDiscriminator: String { get }
 
     init(pemDocument: PEMDocument) throws
 }
 
-/// Defines a type that can be serialized in and parsed from PEM-encoded form.
-///
-/// Users implementing this type are expected to just provide the ``PEMParseable/defaultPEMDiscriminator``.
-///
-/// Objects that are ``PEMRepresentable`` can be construct from a PEM `String` through ``PEMParseable/init(pemEncoded:)``.
-///
-/// A PEM `String` can be serialized by constructing a ``PEMDocument`` by calling ``PEMSerializable/serializeAsPEM()`` and then accessing the ``PEMDocument/pemString`` preropty.
 public typealias PEMRepresentable = PEMSerializable & PEMParseable
 
 extension PEMParseable {
 
-    /// Initialize this object from a serialized PEM representation.
-    ///
-    /// This will check that the discriminator matches ``PEMParseable/defaultPEMDiscriminator``, decode the base64 encoded string and
-    /// then decode the DER encoded bytes using ``DERParseable/init(derEncoded:)-i2rf``.
-    ///
-    /// - Parameters:
-    ///   - pemString: The PEM-encoded string representing this object.
-    @inlinable
     public init(pemEncoded pemString: String) throws {
         try self.init(pemDocument: try PEMDocument(pemString: pemString))
     }
 
-    /// Initialize this object from a serialized PEM representation.
-    /// This will check that the ``PEMParseable/pemDiscriminator`` matches and
-    /// forward the DER encoded bytes to ``DERParseable/init(derEncoded:)-i2rf``.
-    ///
-    /// - Parameters:
-    ///   - pemDocument: DER-encoded PEM document
-    @inlinable
     public init(pemDocument: PEMDocument) throws {
         guard pemDocument.discriminator == Self.defaultPEMDiscriminator else {
             throw ASN1Error.invalidPEMDocument(
@@ -101,10 +50,6 @@ extension PEMParseable {
 }
 
 extension PEMSerializable {
-    /// Serializes `self` as a PEM document with given `discriminator`.
-    /// - Parameter discriminator: PEM discriminator used in for the BEGIN and END encapsulation boundaries.
-    /// - Returns: DER encoded PEM document
-    @inlinable
     public func serializeAsPEM(discriminator: String) throws -> PEMDocument {
         var serializer = DER.Serializer()
         try serializer.serialize(self)
@@ -112,23 +57,13 @@ extension PEMSerializable {
         return PEMDocument(type: discriminator, derBytes: serializer.serializedBytes)
     }
 
-    /// Serializes `self` as a PEM document with the ``defaultPEMDiscriminator``.
-    @inlinable
     public func serializeAsPEM() throws -> PEMDocument {
         try self.serializeAsPEM(discriminator: Self.defaultPEMDiscriminator)
     }
 }
 
-/// A PEM document is some data, and a discriminator type that is used to advertise the content.
 public struct PEMDocument: Hashable, Sendable {
-    fileprivate static let lineLength = 64
 
-    /// The PEM discriminator is in the first line of a PEM string after `BEGIN` and at the end of the string after `END` e.g.
-    /// ```
-    /// -----BEGIN discriminator-----
-    /// <base 64 encoded derBytes>
-    /// -----END discriminator-----
-    /// ```
     public var discriminator: String
 
     public var derBytes: [UInt8]
@@ -150,41 +85,9 @@ public struct PEMDocument: Hashable, Sendable {
         self.discriminator = type
         self.derBytes = derBytes
     }
-
-    /// PEM string is a base 64 encoded string of ``derBytes`` enclosed in BEGIN and END encapsulation boundaries with the specified ``discriminator`` type.
-    ///
-    /// Example PEM string:
-    /// ```
-    /// -----BEGIN discriminator-----
-    /// <base 64 encoded derBytes>
-    /// -----END discriminator-----
-    /// ```
-    public var pemString: String {
-        var encoded = Data(self.derBytes).base64EncodedString()[...]
-        let pemLineCount = (encoded.utf8.count + Self.lineLength) / Self.lineLength
-        var pemLines = [Substring]()
-        pemLines.reserveCapacity(pemLineCount + 2)
-
-        pemLines.append("-----BEGIN \(self.discriminator)-----")
-
-        while encoded.count > 0 {
-            let prefixIndex =
-                encoded.index(encoded.startIndex, offsetBy: Self.lineLength, limitedBy: encoded.endIndex)
-                ?? encoded.endIndex
-            pemLines.append(encoded[..<prefixIndex])
-            encoded = encoded[prefixIndex...]
-        }
-
-        pemLines.append("-----END \(self.discriminator)-----")
-
-        return pemLines.joined(separator: "\n")
-    }
 }
 
 extension PEMDocument {
-    /// Attempts to parse and decode multiple PEM documents inside a single String.
-    /// - Parameter pemString: The PEM-encoded string containing zero or more ``PEMDocument``s
-    /// - Returns: parsed and decoded PEM documents
     public static func parseMultiple(pemString: String) throws -> [PEMDocument] {
         var pemString = pemString.utf8[...]
         var pemDocuments = [PEMDocument]()
@@ -195,34 +98,12 @@ extension PEMDocument {
     }
 }
 
-/// A PEM document that has not yet decoded the base64 string found between the start and end marker.
 struct LazyPEMDocument {
-    /// `discriminator` found after BEGIN and END markers
     var discriminator: Substring.UTF8View
-    /// The `base64EncodedDERString` is as found in the original string but with all line endings removed.
     var base64EncodedDERString: String
-
-    func decode() throws -> PEMDocument {
-        guard let type = String(self.discriminator) else {
-            throw ASN1Error.invalidPEMDocument(reason: "discriminator is not valid UTF-8")
-        }
-
-        guard let data = Data(base64Encoded: self.base64EncodedDERString) else {
-            throw ASN1Error.invalidPEMDocument(reason: "PEMDocument not correctly base64 encoded")
-        }
-        if data.isEmpty {
-            throw ASN1Error.invalidPEMDocument(reason: "PEMDocument has an empty body")
-        }
-
-        let derBytes = Array(data)
-        return PEMDocument(type: type, derBytes: derBytes)
-    }
 }
 
 extension Substring.UTF8View {
-    /// An optional `Index` value that is offset from `self.startIndex` by the new line character sequence.
-    /// - Returns: The `Index` denoting the position immediately after the new line character sequence.
-    /// `nil` is returned if `self` does not start with a new line.
     fileprivate var offsetNewLine: Index? {
         if self.starts(with: LineEnding.LF.utf8) {
             return self.index(after: self.startIndex)
@@ -233,16 +114,7 @@ extension Substring.UTF8View {
         return nil
     }
 
-    /// A PEM document looks like this:
-    /// ```
-    /// -----BEGIN <SOME DISCRIMINATOR>-----
-    /// <base64 encoded bytes, 64 characters per line>
-    /// -----END <SOME DISCRIMINATOR>-----
-    /// ```
-    /// This function attempts find the BEGIN and END marker.
-    /// It then tries to extract the discriminator and the base64 encoded string between the START and END marker.
     fileprivate mutating func readNextPEMDocument() throws -> LazyPEMDocument? {
-        /// First find the BEGIN marker: `-----BEGIN <SOME DISCRIMINATOR>-----`
         guard
             let (
                 beginDiscriminatorPrefix,
@@ -258,7 +130,6 @@ extension Substring.UTF8View {
         }
         let beginDiscriminator = self[beginDiscriminatorInfix]
 
-        /// and then find the END marker: `-----END <SOME DISCRIMINATOR>-----`
         guard
             let (
                 endDiscriminatorPrefix,
@@ -277,7 +148,6 @@ extension Substring.UTF8View {
         }
         let endDiscriminator = self[endDiscriminatorInfix]
 
-        /// discriminator found in the BEGIN and END markers need to match
         guard beginDiscriminator.elementsEqual(endDiscriminator) else {
             throw ASN1Error.invalidPEMDocument(
                 reason:
@@ -285,13 +155,10 @@ extension Substring.UTF8View {
             )
         }
 
-        /// everything between the BEGIN and END markers is considered the base64 encoded string
         let base64EncodedDERString = self[messageStart..<endDiscriminatorPrefix.lowerBound]
 
-        /// verify line lengths and remove line endings
         let strippedBase64EncodedDERString = try base64EncodedDERString.base64EncodedStringRemovingLineEndings()
 
-        /// move `self` to the end of the END marker
         self = self[endDiscriminatorSuffix.upperBound...]
 
         return LazyPEMDocument(
@@ -300,18 +167,6 @@ extension Substring.UTF8View {
         )
     }
 
-    /// Verify line length limits according to RFC and remove line endings.
-    ///
-    /// [4.3.2.4  Step 4: Printable Encoding](https://www.rfc-editor.org/rfc/rfc1421#section-4.3)
-    ///
-    /// [...]
-    /// To represent the encapsulated text of a PEM message, the encoding
-    /// function's output is delimited into text lines (using local
-    /// conventions), with each line except the last containing exactly 64
-    /// printable characters and the final line containing 64 or fewer
-    /// printable characters.
-    ///
-    /// - Returns: The base64 encoded string without any line endings.
     private func base64EncodedStringRemovingLineEndings() throws -> String {
         var message = self
 
@@ -319,7 +174,6 @@ extension Substring.UTF8View {
         base64EncodedString.reserveCapacity(message.count)
 
         while !message.isEmpty {
-            // Every line, including the last one, must be terminated by a new line.
             guard let lineFeed = message.firstIndex(of: UInt8(ascii: "\n")) else {
                 throw ASN1Error.invalidPEMDocument(reason: "PEMDocument has incorrect line lengths")
             }
@@ -327,13 +181,10 @@ extension Substring.UTF8View {
             var line = message[..<lineFeed]
             message = message[message.index(after: lineFeed)...]
 
-            // A carriage return before the line feed is part of the line ending.
             if line.last == UInt8(ascii: "\r") {
                 line = line.dropLast()
             }
 
-            // Every line except the last one must be exactly `lineLength` characters long. The last line must not be
-            // longer than that but must still contain at least one character.
             let lineLength = line.count
             let minimumLineLength = message.isEmpty ? 1 : PEMDocument.lineLength
             let maximumLineLength = PEMDocument.lineLength
@@ -383,20 +234,16 @@ extension Substring.UTF8View {
     }
 
     func firstRange(of other: Self) -> Range<Index>? {
-        guard other.count >= 1 else {
+        guard let first = other.first else {
             return self.startIndex..<self.startIndex
         }
         let otherWithoutFirst = other.dropFirst()
 
         var currentSearchRange = self
         while currentSearchRange.count >= other.count {
-            // find the first occurrence of first element in other
-            guard let firstIndexOfOther = currentSearchRange.firstIndex(of: other.first!) else {
+            guard let firstIndexOfOther = currentSearchRange.firstIndex(of: first) else {
                 return nil
             }
-            // this is now the start of a potential match.
-            // we have already checked the first element so we can skip that and
-            // continue our search from the second element
             let secondIndexOfOther = currentSearchRange.index(after: firstIndexOfOther)
             guard
                 let searchEndIndex = currentSearchRange.index(
@@ -405,15 +252,11 @@ extension Substring.UTF8View {
                     limitedBy: currentSearchRange.endIndex
                 )
             else {
-                // not enough elements remaining
                 return nil
             }
-            // check that all elements are equal
             if currentSearchRange[secondIndexOfOther..<searchEndIndex].elementsEqual(otherWithoutFirst) {
-                // we found a match
                 return firstIndexOfOther..<searchEndIndex
             } else {
-                // we continue our search one after the current match
                 currentSearchRange = self[secondIndexOfOther...]
             }
         }
@@ -421,10 +264,56 @@ extension Substring.UTF8View {
     }
 }
 
-/// Represents new line delimiters.
 enum LineEnding {
+}
+
+extension PEMDocument {
+    fileprivate static let lineLength = 64
+
+    public var pemString: String {
+        var encoded = String.base64(self.derBytes.lazy.map(Byte.init(bitPattern:)))[...]
+        let pemLineCount = (encoded.utf8.count + Self.lineLength) / Self.lineLength
+        var pemLines = [Substring]()
+        pemLines.reserveCapacity(pemLineCount + 2)
+
+        pemLines.append("-----BEGIN \(self.discriminator)-----")
+
+        while encoded.count > 0 {
+            let prefixIndex =
+                encoded.index(encoded.startIndex, offsetBy: Self.lineLength, limitedBy: encoded.endIndex)
+                ?? encoded.endIndex
+            pemLines.append(encoded[..<prefixIndex])
+            encoded = encoded[prefixIndex...]
+        }
+
+        pemLines.append("-----END \(self.discriminator)-----")
+
+        return pemLines.joined(separator: "\n")
+    }
+}
+
+extension LazyPEMDocument {
+
+    func decode() throws -> PEMDocument {
+        guard let type = String(self.discriminator) else {
+            throw ASN1Error.invalidPEMDocument(reason: "discriminator is not valid UTF-8")
+        }
+
+        let strictness = IETF.RFC.`4648`.Strictness(rejectWhitespace: true, rejectNonzeroTrailingBits: false)
+        guard let bytes = IETF.RFC.`4648`.Base64.decode(self.base64EncodedDERString, strictness: strictness) else {
+            throw ASN1Error.invalidPEMDocument(reason: "PEMDocument not correctly base64 encoded")
+        }
+
+        if bytes.isEmpty {
+            throw ASN1Error.invalidPEMDocument(reason: "PEMDocument has an empty body")
+        }
+
+        let derBytes = bytes.map(\.bitPattern)
+        return PEMDocument(type: type, derBytes: derBytes)
+    }
+}
+
+extension LineEnding {
     static let LF = "\n"
     static let CRLF = "\r\n"
 }
-
-#endif
