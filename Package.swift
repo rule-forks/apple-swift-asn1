@@ -17,8 +17,8 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
-        .package(url: "https://github.com/rule-codes/iso-8824", branch: "main"),
-        .package(url: "https://github.com/rule-codes/iso-8825", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-8824-1", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-8825-1", branch: "main"),
     ],
     targets: [
         .target(
@@ -26,8 +26,8 @@ let package = Package(
             dependencies: [
                 .product(name: "Byte", package: "byte"),
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
-                .product(name: "ISO 8824", package: "iso-8824"),
-                .product(name: "ISO 8825", package: "iso-8825"),
+                .product(name: "ISO 8824-1", package: "iso-8824-1"),
+                .product(name: "ISO 8825-1", package: "iso-8825-1"),
             ]
         ),
         .testTarget(

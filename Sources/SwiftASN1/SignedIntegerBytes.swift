@@ -1,7 +1,7 @@
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 
-struct SignedIntegerBytes: ISO.`8825`.Integer.Representable {
+struct SignedIntegerBytes: ISO.`8825`.`1`.Integer.Representable {
     let bytes: ArraySlice<UInt8>
 
     init(derIntegerBytes: ArraySlice<UInt8>) {

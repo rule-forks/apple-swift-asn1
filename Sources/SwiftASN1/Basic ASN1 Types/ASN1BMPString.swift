@@ -14,13 +14,13 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 
 public struct ASN1BMPString: DERImplicitlyTaggable, BERImplicitlyTaggable, Hashable, Sendable,
     ExpressibleByStringLiteral
 {
-    private var base: ISO.`8824`.BMPString
+    private var base: ISO.`8824`.`1`.BMPString
 
     public init(derEncoded node: ASN1Node, withIdentifier identifier: ASN1Identifier) throws {
         self.base = try .init(reading: node, as: identifier)
@@ -31,11 +31,11 @@ public struct ASN1BMPString: DERImplicitlyTaggable, BERImplicitlyTaggable, Hasha
     }
 
     public init(contentBytes: ArraySlice<UInt8>) {
-        self.base = ISO.`8824`.BMPString(contentBytes: contentBytes)
+        self.base = ISO.`8824`.`1`.BMPString(contentBytes: contentBytes)
     }
 
     public init(stringLiteral value: StringLiteralType) {
-        self.base = ISO.`8824`.BMPString(stringLiteral: value)
+        self.base = ISO.`8824`.`1`.BMPString(stringLiteral: value)
     }
 }
 

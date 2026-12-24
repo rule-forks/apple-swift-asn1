@@ -14,15 +14,15 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 
 public struct UTCTime: DERImplicitlyTaggable, BERImplicitlyTaggable, Hashable, Sendable {
-    private var base: ISO.`8824`.UTCTime
+    private var base: ISO.`8824`.`1`.UTCTime
 
     public init(year: Int, month: Int, day: Int, hours: Int, minutes: Int, seconds: Int) throws {
-        self.base = try ASN1Error.converting { () throws(ISO.`8824`.Error) in
-            try ISO.`8824`.UTCTime(
+        self.base = try ASN1Error.converting { () throws(ISO.`8824`.`1`.Error) in
+            try ISO.`8824`.`1`.UTCTime(
                 year: year,
                 month: month,
                 day: day,

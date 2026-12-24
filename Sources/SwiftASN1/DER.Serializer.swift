@@ -14,12 +14,12 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 
 extension DER {
     public struct Serializer: Sendable {
-        var base = ISO.`8825`.DER.Serializer()
+        var base = ISO.`8825`.`1`.DER.Serializer()
 
         public var serializedBytes: [UInt8] {
             self.base.serializedBytes
@@ -117,7 +117,7 @@ extension DER {
             let encodedElements = zip([0] + ends, ends).map { start, end in
                 EncodedBytes(bytes: serializedBytes[start..<end])
             }
-            try ASN1Error.converting { () throws(ISO.`8824`.Error) in
+            try ASN1Error.converting { () throws(ISO.`8824`.`1`.Error) in
                 try base.serializeSetOf(encodedElements, identifier: identifier.base)
             }
         }

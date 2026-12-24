@@ -14,14 +14,14 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 
 extension ASN1NodeCollection {
     public struct Iterator: IteratorProtocol, Sendable {
-        var base: ISO.`8825`.Node.Collection.Iterator
+        var base: ISO.`8825`.`1`.Node.Collection.Iterator
 
-        init(_ base: ISO.`8825`.Node.Collection.Iterator) {
+        init(_ base: ISO.`8825`.`1`.Node.Collection.Iterator) {
             self.base = base
         }
 

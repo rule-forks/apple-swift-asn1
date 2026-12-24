@@ -14,15 +14,15 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 
 public struct ASN1Null: DERImplicitlyTaggable, BERImplicitlyTaggable, Hashable, Sendable {
 
     public init() {}
 
     public init(derEncoded node: ASN1Node, withIdentifier identifier: ASN1Identifier) throws {
-        _ = try ISO.`8824`.Null(reading: node, as: identifier)
+        _ = try ISO.`8824`.`1`.Null(reading: node, as: identifier)
     }
 
     public init(berEncoded node: ASN1Node, withIdentifier identifier: ASN1Identifier) throws {
@@ -36,6 +36,6 @@ extension ASN1Null {
     }
 
     public func serialize(into coder: inout DER.Serializer, withIdentifier identifier: ASN1Identifier) {
-        ISO.`8824`.Null().serialize(into: &coder.base, withIdentifier: identifier.base)
+        ISO.`8824`.`1`.Null().serialize(into: &coder.base, withIdentifier: identifier.base)
     }
 }

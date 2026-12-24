@@ -14,8 +14,8 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 
 public enum BER {}
 
@@ -28,8 +28,8 @@ extension BER {
     }
 
     public static func parse(_ data: ArraySlice<UInt8>) throws -> ASN1Node {
-        try ASN1Error.converting { () throws(ISO.`8824`.Error) in
-            try ASN1Node(ISO.`8825`.BER.parse(data))
+        try ASN1Error.converting { () throws(ISO.`8824`.`1`.Error) in
+            try ASN1Node(ISO.`8825`.`1`.BER.parse(data))
         }
     }
 }
@@ -102,8 +102,8 @@ extension BER {
         identifier: ASN1Identifier,
         rootNode: ASN1Node
     ) throws -> BER.LazySetOfSequence<T> {
-        let nodes = try ASN1Error.converting { () throws(ISO.`8824`.Error) in
-            try ISO.`8825`.BER.lazySet(of: UnreadNode.self, identifier: identifier.base, rootNode: rootNode.base)
+        let nodes = try ASN1Error.converting { () throws(ISO.`8824`.`1`.Error) in
+            try ISO.`8825`.`1`.BER.lazySet(of: UnreadNode.self, identifier: identifier.base, rootNode: rootNode.base)
         }
         return BER.LazySetOfSequence(wrapped: nodes) { try T(berEncoded: $0) }
     }

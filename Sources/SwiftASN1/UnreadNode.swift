@@ -1,10 +1,10 @@
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 
-struct UnreadNode: ISO.`8825`.BER.Parseable {
-    let node: ISO.`8825`.Node
+struct UnreadNode: ISO.`8825`.`1`.BER.Parseable {
+    let node: ISO.`8825`.`1`.Node
 
-    init(derEncoded node: ISO.`8825`.Node) {
+    init(derEncoded node: ISO.`8825`.`1`.Node) {
         self.node = node
     }
 }

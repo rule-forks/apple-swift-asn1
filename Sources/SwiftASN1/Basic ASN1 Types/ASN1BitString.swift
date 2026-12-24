@@ -14,8 +14,8 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 
 public struct ASN1BitString: DERImplicitlyTaggable, BERImplicitlyTaggable {
 
@@ -32,7 +32,7 @@ public struct ASN1BitString: DERImplicitlyTaggable, BERImplicitlyTaggable {
     }
 
     public init(derEncoded node: ASN1Node, withIdentifier identifier: ASN1Identifier) throws {
-        let base = try ISO.`8824`.BitString(reading: node, as: identifier)
+        let base = try ISO.`8824`.`1`.BitString(reading: node, as: identifier)
         self.bytes = base.bytes
         self.paddingBits = Int(clamping: base.paddingBits)
     }
@@ -68,12 +68,12 @@ extension ASN1BitString {
         try self.base().write(into: &coder, as: identifier)
     }
 
-    private func base() throws -> ISO.`8824`.BitString {
-        try ASN1Error.converting { () throws(ISO.`8824`.Error) in
+    private func base() throws -> ISO.`8824`.`1`.BitString {
+        try ASN1Error.converting { () throws(ISO.`8824`.`1`.Error) in
             guard let paddingBits = UInt(exactly: self.paddingBits) else {
                 throw .invalidASN1Object(reason: "Invalid number of padding bits: \(self.paddingBits)")
             }
-            return try ISO.`8824`.BitString(bytes: self.bytes, paddingBits: Cardinal(paddingBits))
+            return try ISO.`8824`.`1`.BitString(bytes: self.bytes, paddingBits: Cardinal(paddingBits))
         }
     }
 

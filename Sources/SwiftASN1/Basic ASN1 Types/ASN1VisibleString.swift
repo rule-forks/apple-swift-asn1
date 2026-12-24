@@ -14,13 +14,13 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 
 public struct ASN1VisibleString: DERImplicitlyTaggable, BERImplicitlyTaggable, Hashable, Sendable,
     ExpressibleByStringLiteral
 {
-    private var base: ISO.`8824`.VisibleString
+    private var base: ISO.`8824`.`1`.VisibleString
 
     public init(derEncoded node: ASN1Node, withIdentifier identifier: ASN1Identifier) throws {
         self.base = try .init(reading: node, as: identifier)
@@ -31,13 +31,13 @@ public struct ASN1VisibleString: DERImplicitlyTaggable, BERImplicitlyTaggable, H
     }
 
     public init(contentBytes: ArraySlice<UInt8>) throws {
-        self.base = try ASN1Error.converting { () throws(ISO.`8824`.Error) in
-            try ISO.`8824`.VisibleString(contentBytes: contentBytes)
+        self.base = try ASN1Error.converting { () throws(ISO.`8824`.`1`.Error) in
+            try ISO.`8824`.`1`.VisibleString(contentBytes: contentBytes)
         }
     }
 
     public init(stringLiteral value: StringLiteralType) {
-        self.base = ISO.`8824`.VisibleString(stringLiteral: value)
+        self.base = ISO.`8824`.`1`.VisibleString(stringLiteral: value)
     }
 
     public init(_ string: String) throws {

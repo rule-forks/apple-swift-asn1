@@ -14,8 +14,8 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 
 @available(*, unavailable)
 extension ASN1ObjectIdentifier.OCSP: Sendable {}
@@ -23,6 +23,6 @@ extension ASN1ObjectIdentifier.OCSP: Sendable {}
 extension ASN1ObjectIdentifier {
 
     public enum OCSP {
-        public static let basicResponse = ASN1ObjectIdentifier(ISO.`8824`.ObjectIdentifier.OCSP.basicResponse)
+        public static let basicResponse = ASN1ObjectIdentifier(ISO.`8824`.`1`.ObjectIdentifier.OCSP.basicResponse)
     }
 }

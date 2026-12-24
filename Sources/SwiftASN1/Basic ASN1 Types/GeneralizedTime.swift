@@ -14,11 +14,11 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 
 public struct GeneralizedTime: DERImplicitlyTaggable, BERImplicitlyTaggable, Hashable, Sendable {
-    private var base: ISO.`8824`.GeneralizedTime
+    private var base: ISO.`8824`.`1`.GeneralizedTime
 
     public init(
         year: Int,
@@ -29,8 +29,8 @@ public struct GeneralizedTime: DERImplicitlyTaggable, BERImplicitlyTaggable, Has
         seconds: Int,
         fractionalSeconds: Double
     ) throws {
-        self.base = try ASN1Error.converting { () throws(ISO.`8824`.Error) in
-            try ISO.`8824`.GeneralizedTime(
+        self.base = try ASN1Error.converting { () throws(ISO.`8824`.`1`.Error) in
+            try ISO.`8824`.`1`.GeneralizedTime(
                 year: year,
                 month: month,
                 day: day,
@@ -51,8 +51,8 @@ public struct GeneralizedTime: DERImplicitlyTaggable, BERImplicitlyTaggable, Has
         seconds: Int,
         rawFractionalSeconds: ArraySlice<UInt8>
     ) throws {
-        self.base = try ASN1Error.converting { () throws(ISO.`8824`.Error) in
-            try ISO.`8824`.GeneralizedTime(
+        self.base = try ASN1Error.converting { () throws(ISO.`8824`.`1`.Error) in
+            try ISO.`8824`.`1`.GeneralizedTime(
                 year: year,
                 month: month,
                 day: day,

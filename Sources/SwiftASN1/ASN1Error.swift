@@ -14,7 +14,7 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
-import ISO_8824
+import ISO_8824_1
 
 public struct ASN1Error: Swift.Error, Hashable, CustomStringConvertible {
 
@@ -24,7 +24,7 @@ public struct ASN1Error: Swift.Error, Hashable, CustomStringConvertible {
         self.backing = backing
     }
 
-    init(_ error: ISO.`8824`.Error) {
+    init(_ error: ISO.`8824`.`1`.Error) {
         self.backing = .asn1(error)
     }
 }
@@ -32,7 +32,7 @@ public struct ASN1Error: Swift.Error, Hashable, CustomStringConvertible {
 extension ASN1Error {
     public struct ErrorCode: Hashable, Sendable, CustomStringConvertible {
         fileprivate enum BackingCode: Hashable {
-            case asn1(ISO.`8824`.Error.Code)
+            case asn1(ISO.`8824`.`1`.Error.Code)
             case invalidPEMDocument
         }
 
@@ -69,7 +69,7 @@ extension ASN1Error {
 
 extension ASN1Error {
     private enum Backing: Hashable {
-        case asn1(ISO.`8824`.Error)
+        case asn1(ISO.`8824`.`1`.Error)
         case pem(reason: String, file: String, line: UInt)
 
         static func == (lhs: Self, rhs: Self) -> Bool {

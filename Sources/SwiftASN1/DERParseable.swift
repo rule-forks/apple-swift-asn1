@@ -14,8 +14,8 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 
 public protocol DERParseable {
     init(derEncoded node: ASN1Node) throws

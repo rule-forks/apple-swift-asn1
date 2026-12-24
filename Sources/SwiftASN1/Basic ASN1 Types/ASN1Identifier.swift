@@ -14,12 +14,12 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
-import ISO_8824
+import ISO_8824_1
 
 public struct ASN1Identifier {
-    var base: ISO.`8824`.Identifier
+    var base: ISO.`8824`.`1`.Identifier
 
-    init(_ base: ISO.`8824`.Identifier) {
+    init(_ base: ISO.`8824`.`1`.Identifier) {
         self.base = base
     }
 
@@ -39,7 +39,7 @@ public struct ASN1Identifier {
         case contextSpecific
         case `private`
 
-        init(_ base: ISO.`8824`.Identifier.Class) {
+        init(_ base: ISO.`8824`.`1`.Identifier.Class) {
             switch base {
             case .universal: self = .universal
             case .application: self = .application
@@ -48,7 +48,7 @@ public struct ASN1Identifier {
             }
         }
 
-        var base: ISO.`8824`.Identifier.Class {
+        var base: ISO.`8824`.`1`.Identifier.Class {
             switch self {
             case .universal: .universal
             case .application: .application
@@ -59,54 +59,54 @@ public struct ASN1Identifier {
     }
 
     public init(tagWithNumber number: UInt, tagClass: TagClass) {
-        self.base = ISO.`8824`.Identifier(tagWithNumber: number, tagClass: tagClass.base)
+        self.base = ISO.`8824`.`1`.Identifier(tagWithNumber: number, tagClass: tagClass.base)
     }
 }
 
 extension ASN1Identifier {
-    public static let objectIdentifier = ASN1Identifier(ISO.`8824`.Identifier.objectIdentifier)
+    public static let objectIdentifier = ASN1Identifier(ISO.`8824`.`1`.Identifier.objectIdentifier)
 
-    public static let bitString = ASN1Identifier(ISO.`8824`.Identifier.bitString)
+    public static let bitString = ASN1Identifier(ISO.`8824`.`1`.Identifier.bitString)
 
-    public static let octetString = ASN1Identifier(ISO.`8824`.Identifier.octetString)
+    public static let octetString = ASN1Identifier(ISO.`8824`.`1`.Identifier.octetString)
 
-    public static let integer = ASN1Identifier(ISO.`8824`.Identifier.integer)
+    public static let integer = ASN1Identifier(ISO.`8824`.`1`.Identifier.integer)
 
-    public static let sequence = ASN1Identifier(ISO.`8824`.Identifier.sequence)
+    public static let sequence = ASN1Identifier(ISO.`8824`.`1`.Identifier.sequence)
 
-    public static let set = ASN1Identifier(ISO.`8824`.Identifier.set)
+    public static let set = ASN1Identifier(ISO.`8824`.`1`.Identifier.set)
 
-    public static let null = ASN1Identifier(ISO.`8824`.Identifier.null)
+    public static let null = ASN1Identifier(ISO.`8824`.`1`.Identifier.null)
 
-    public static let boolean = ASN1Identifier(ISO.`8824`.Identifier.boolean)
+    public static let boolean = ASN1Identifier(ISO.`8824`.`1`.Identifier.boolean)
 
-    public static let enumerated = ASN1Identifier(ISO.`8824`.Identifier.enumerated)
+    public static let enumerated = ASN1Identifier(ISO.`8824`.`1`.Identifier.enumerated)
 
-    public static let utf8String = ASN1Identifier(ISO.`8824`.Identifier.utf8String)
+    public static let utf8String = ASN1Identifier(ISO.`8824`.`1`.Identifier.utf8String)
 
-    public static let numericString = ASN1Identifier(ISO.`8824`.Identifier.numericString)
+    public static let numericString = ASN1Identifier(ISO.`8824`.`1`.Identifier.numericString)
 
-    public static let printableString = ASN1Identifier(ISO.`8824`.Identifier.printableString)
+    public static let printableString = ASN1Identifier(ISO.`8824`.`1`.Identifier.printableString)
 
-    public static let teletexString = ASN1Identifier(ISO.`8824`.Identifier.teletexString)
+    public static let teletexString = ASN1Identifier(ISO.`8824`.`1`.Identifier.teletexString)
 
-    public static let videotexString = ASN1Identifier(ISO.`8824`.Identifier.videotexString)
+    public static let videotexString = ASN1Identifier(ISO.`8824`.`1`.Identifier.videotexString)
 
-    public static let ia5String = ASN1Identifier(ISO.`8824`.Identifier.ia5String)
+    public static let ia5String = ASN1Identifier(ISO.`8824`.`1`.Identifier.ia5String)
 
-    public static let graphicString = ASN1Identifier(ISO.`8824`.Identifier.graphicString)
+    public static let graphicString = ASN1Identifier(ISO.`8824`.`1`.Identifier.graphicString)
 
-    public static let visibleString = ASN1Identifier(ISO.`8824`.Identifier.visibleString)
+    public static let visibleString = ASN1Identifier(ISO.`8824`.`1`.Identifier.visibleString)
 
-    public static let generalString = ASN1Identifier(ISO.`8824`.Identifier.generalString)
+    public static let generalString = ASN1Identifier(ISO.`8824`.`1`.Identifier.generalString)
 
-    public static let universalString = ASN1Identifier(ISO.`8824`.Identifier.universalString)
+    public static let universalString = ASN1Identifier(ISO.`8824`.`1`.Identifier.universalString)
 
-    public static let bmpString = ASN1Identifier(ISO.`8824`.Identifier.bmpString)
+    public static let bmpString = ASN1Identifier(ISO.`8824`.`1`.Identifier.bmpString)
 
-    public static let generalizedTime = ASN1Identifier(ISO.`8824`.Identifier.generalizedTime)
+    public static let generalizedTime = ASN1Identifier(ISO.`8824`.`1`.Identifier.generalizedTime)
 
-    public static let utcTime = ASN1Identifier(ISO.`8824`.Identifier.utcTime)
+    public static let utcTime = ASN1Identifier(ISO.`8824`.`1`.Identifier.utcTime)
 }
 
 extension ASN1Identifier: Hashable {}

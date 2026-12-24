@@ -14,8 +14,8 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 
 public enum DER {}
 
@@ -29,7 +29,7 @@ extension DER {
         _ builder: (inout ASN1NodeCollection.Iterator) throws -> T
     ) throws -> T {
         try Thrown.unwrapping { () throws(Thrown) in
-            try ISO.`8825`.DER.sequence(node.base, identifier: identifier.base) { nodes throws(Thrown) in
+            try ISO.`8825`.`1`.DER.sequence(node.base, identifier: identifier.base) { nodes throws(Thrown) in
                 var iterator = ASN1NodeCollection.Iterator(nodes)
                 defer { nodes = iterator.base }
                 return try Thrown.wrapping { try builder(&iterator) }
@@ -96,8 +96,8 @@ extension DER {
         identifier: ASN1Identifier,
         rootNode: ASN1Node
     ) throws -> DER.LazySetOfSequence<T> {
-        let nodes = try ASN1Error.converting { () throws(ISO.`8824`.Error) in
-            try ISO.`8825`.DER.lazySet(of: UnreadNode.self, identifier: identifier.base, rootNode: rootNode.base)
+        let nodes = try ASN1Error.converting { () throws(ISO.`8824`.`1`.Error) in
+            try ISO.`8825`.`1`.DER.lazySet(of: UnreadNode.self, identifier: identifier.base, rootNode: rootNode.base)
         }
         return DER.LazySetOfSequence(wrapped: nodes) { try T(derEncoded: $0) }
     }
@@ -125,7 +125,7 @@ extension DER {
         _ builder: (ASN1Node) throws -> T
     ) throws -> T? {
         try Thrown.unwrapping { () throws(Thrown) in
-            try ISO.`8825`.DER.optionalExplicitlyTagged(
+            try ISO.`8825`.`1`.DER.optionalExplicitlyTagged(
                 &nodes.base,
                 tagNumber: tagNumber,
                 tagClass: tagClass.base
@@ -152,7 +152,7 @@ extension DER {
         tagClass: ASN1Identifier.TagClass,
         _ builder: (ASN1Node) throws -> Result
     ) rethrows -> Result? {
-        try ISO.`8825`.DER.optionalImplicitlyTagged(
+        try ISO.`8825`.`1`.DER.optionalImplicitlyTagged(
             &nodes.base,
             tagNumber: tagNumber,
             tagClass: tagClass.base
@@ -250,7 +250,7 @@ extension DER {
         _ builder: (ASN1Node) throws -> T
     ) throws -> T {
         try Thrown.unwrapping { () throws(Thrown) in
-            try ISO.`8825`.DER.explicitlyTagged(
+            try ISO.`8825`.`1`.DER.explicitlyTagged(
                 &nodes.base,
                 tagNumber: tagNumber,
                 tagClass: tagClass.base
@@ -267,7 +267,7 @@ extension DER {
         _ builder: (ASN1Node) throws -> T
     ) throws -> T {
         try Thrown.unwrapping { () throws(Thrown) in
-            try ISO.`8825`.DER.explicitlyTagged(
+            try ISO.`8825`.`1`.DER.explicitlyTagged(
                 node.base,
                 tagNumber: tagNumber,
                 tagClass: tagClass.base
@@ -284,8 +284,8 @@ extension DER {
     }
 
     public static func parse(_ data: ArraySlice<UInt8>) throws -> ASN1Node {
-        try ASN1Error.converting { () throws(ISO.`8824`.Error) in
-            try ASN1Node(ISO.`8825`.DER.parse(data))
+        try ASN1Error.converting { () throws(ISO.`8824`.`1`.Error) in
+            try ASN1Node(ISO.`8825`.`1`.DER.parse(data))
         }
     }
 }
