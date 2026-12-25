@@ -44,6 +44,8 @@ swift package config set-mirror --original https://github.com/apple/swift-asn1.g
 
 A dependency that names a version of the upstream then takes this fork's `main` as well, because the root package names that branch. A scratch package on Linux with Swift 6.4.4 that also takes Apple's swift-certificates 1.23.1 proved these lines on 25 December 2026: with the mirror it builds. Without the mirror it built too, but SwiftPM warns that the two addresses are one package identity, which a later version makes an error.
 
+On Apple platforms a mirror helps only where the package that takes the original declares version 27 too: SwiftPM refuses a package that depends on one with a higher minimum version than its own. Most libraries declare a lower one, and such a library needs a fork of its own before it can stand beside this one there. Linux has no such limit.
+
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27, and it does not link Foundation.
 
 The fork's own tests, in `Fork Tests`, cover what Apple's tests do not reach.
