@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "apple-swift-asn1",
+    name: "swift-asn1",
     platforms: [
         .macOS(.v27),
         .iOS(.v27),
